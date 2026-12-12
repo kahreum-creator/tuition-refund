@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대학 등록금 자퇴 반환금 계산기 (학사력 연동)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter / Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen pb-12">
+
+    <!-- Header Navigation -->
+    <header class="bg-indigo-700 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <i class="fa-solid fa-graduation-cap text-2xl text-amber-300"></i>
+                <h1 class="text-xl md:text-2xl font-bold tracking-tight">대학 등록금 반환금 계산기</h1>
+            </div>
+            <span class="text-xs md:text-sm bg-indigo-800 text-indigo-100 px-3 py-1 rounded-full border border-indigo-500/30 mt-2 sm:mt-0">
+                대학 등록금에 관한 규칙 제6조 & 5개년 학사력 기준
+            </span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 mt-8">
+        <!-- Top Description Banner -->
+        <div class="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-lg mb-8 shadow-sm">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i class="fa-solid fa-circle-info text-blue-600 text-lg mt-0.5"></i>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-semibold text-blue-800">학사력 자동 적용 안내</h3>
+                    <p class="text-xs sm:text-sm text-blue-700 mt-1 leading-relaxed">
+                        선택하신 **학년도 및 학기**에 맞추어 우리 대학의 공식 학사력 상 **학기 개시일, 30일, 60일, 90일 기준일**이 자동 입력됩니다.<br>
+                        휴학 후 자퇴하는 경우 **휴학 신청일**을 입력하시면 해당 휴학 시점을 기준으로 반환 비율이 정밀 계산됩니다.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Input Section (Left Side) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+                <h2 class="text-lg font-bold text-slate-900 border-b pb-3 mb-6 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-indigo-600"></i>
+                    학적 및 등록금 정보 입력
+                </h2>
+
+                <form id="calcForm" class="space-y-6">
+                    <!-- 1. 학년도 및 학기 선택 -->
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-600 mb-1 uppercase tracking-wider flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-indigo-600"></span> 1. 등록금 납입 학년도 및 학기 선택
+                        </h3>
+                        <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200/80 rounded-md px-2.5 py-1.5 mb-3 font-medium">
+                            ※ 등록금 이연자의 경우 복학 당시 학년도 및 학기 선택
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-700 mb-1">학년도 (학사력 선택)</label>
+                                <select id="academicYear" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                                    <option value="2026" selected>2026학년도</option>
+                                    <option value="2025">2025학년도</option>
+                                    <option value="2024">2024학년도</option>
+                                    <option value="2023">2023학년도</option>
+                                    <option value="2022">2022학년도</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-700 mb-1">학기</label>
+                                <select id="semester" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                                    <option value="1" selected>1학기</option>
+                                    <option value="2">2학기</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. 학사력 연동 안내 및 시점 입력 -->
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-600 mb-3 uppercase tracking-wider flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-indigo-600"></span> 2. 학기 개시일 및 휴학/자퇴 시점
+                        </h3>
+
+                        <!-- 학사력 기준일 가이드 요약 표시 -->
+                        <div class="mb-3 p-3 bg-slate-50 rounded-lg text-xs text-slate-600 border border-slate-200">
+                            <div class="font-medium text-slate-700 mb-1 flex items-center gap-1">
+                                <i class="fa-solid fa-calendar-days text-indigo-500"></i>
+                                선택 학기의 공식 학사력 기준일
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] mt-1 text-slate-600">
+                                <div><span class="text-slate-400 block">개시일(개강):</span><strong id="infoStart" class="text-slate-800">-</strong></div>
+                                <div><span class="text-slate-400 block">30일째(5/6):</span><strong id="info30" class="text-indigo-600">-</strong></div>
+                                <div><span class="text-slate-400 block">60일째(2/3):</span><strong id="info60" class="text-indigo-600">-</strong></div>
+                                <div><span class="text-slate-400 block">90일째(1/2):</span><strong id="info90" class="text-indigo-600">-</strong></div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-700 mb-1">학기 개시일 (자동입력)</label>
+                                <input type="date" id="semesterStartDate" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition bg-slate-50" readonly />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-700 mb-1">휴학 신청일 (선택)</label>
+                                <input type="date" id="leaveDate" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" />
+                                <span class="text-[11px] text-slate-400 mt-0.5 block">휴학 후 자퇴 시 우선 적용</span>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-700 mb-1">자퇴 신청일 <span class="text-red-500">*</span></label>
+                                <input type="date" id="dropoutDate" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" required />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. 등록금 및 장학금 금액 정보 -->
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-600 mb-3 uppercase tracking-wider flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-indigo-600"></span> 3. 등록금 및 장학금 / 대출금 (원)
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-700 mb-1">등록금 납입액 (총 수업료) <span class="text-red-500">*</span></label>
+                                <div class="relative">
+                                    <input type="text" id="totalTuition" placeholder="예: 3,800,000" class="w-full pl-3.5 pr-8 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition text-right font-semibold" required />
+                                    <span class="absolute right-3 top-2.5 text-xs text-slate-400">원</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-700 mb-1">교내 장학금 수혜액 (자퇴 시 소멸)</label>
+                                <div class="relative">
+                                    <input type="text" id="schoolScholarship" placeholder="0" class="w-full pl-3.5 pr-8 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition text-right" />
+                                    <span class="absolute right-3 top-2.5 text-xs text-slate-400">원</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-700 mb-1">국가/교외 장학금 수혜액 (1원단위 반환)</label>
+                                <div class="relative">
+                                    <input type="text" id="stateScholarship" placeholder="0" class="w-full pl-3.5 pr-8 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition text-right" />
+                                    <span class="absolute right-3 top-2.5 text-xs text-slate-400">원</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-700 mb-1">학자금 대출 실행액 등</label>
+                                <div class="relative">
+                                    <input type="text" id="studentLoan" placeholder="0" class="w-full pl-3.5 pr-8 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition text-right" />
+                                    <span class="absolute right-3 top-2.5 text-xs text-slate-400">원</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 실납부금액(자부담액) 자동 계산 출력 -->
+                        <div class="mt-4 p-3.5 bg-emerald-50 border border-emerald-200/80 rounded-xl flex justify-between items-center">
+                            <div class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-wallet text-emerald-600"></i>
+                                <div>
+                                    <span class="text-xs font-bold text-emerald-900 block">실납부금액 (학생 자부담액)</span>
+                                    <span class="text-[10px] text-emerald-700">총 수업료 - (장학금 합계 + 학자금 대출 등)</span>
+                                </div>
+                            </div>
+                            <span class="text-base sm:text-lg font-extrabold text-emerald-800" id="netPaidAmount">0 원</span>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-2">
+                        <button type="button" id="btnCalculate" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3.5 px-4 rounded-xl shadow-lg shadow-indigo-200 active:scale-[0.99] transition duration-150 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-calculator"></i>
+                            자퇴 반환금 자동 계산하기
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Result Section (Right Side) -->
+            <div class="lg:col-span-5 flex flex-col gap-6">
+                
+                <!-- Calculation Summary Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center border-b pb-3 mb-6">
+                            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-chart-pie text-indigo-600"></i>
+                                반환금 산출 결과
+                            </h2>
+                            <span id="rateBadge" class="bg-slate-100 text-slate-600 text-xs font-semibold px-2.5 py-1 rounded-full">
+                                계산 대기
+                            </span>
+                        </div>
+
+                        <!-- Main Result Overview -->
+                        <div class="bg-indigo-50/70 rounded-xl p-4 mb-6 border border-indigo-100">
+                            <div class="text-xs text-indigo-700 font-medium mb-1 flex items-center gap-1">
+                                <span>학생 계좌 최종 입금액 (학생 개인 반환액)</span>
+                                <span class="text-[10px] bg-indigo-200 text-indigo-800 px-1.5 py-0.5 rounded">백원 미만 버림</span>
+                            </div>
+                            <div class="text-2xl sm:text-3xl font-extrabold text-indigo-900" id="resStudentRefund">
+                                0 원
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-2" id="resRefundNote">
+                                입력하신 정보에 따라 계산 결과가 표시됩니다.
+                            </p>
+                        </div>
+
+                        <!-- Detail Breakdowns -->
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between items-center py-1 border-b border-slate-100">
+                                <span class="text-slate-600">적용 반환 기준일</span>
+                                <span class="font-semibold text-slate-800" id="resAppliedDate">-</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-slate-100">
+                                <span class="text-slate-600">개시일 기준 경과 일수</span>
+                                <span class="font-semibold text-slate-800" id="resDays">0 일</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-slate-100">
+                                <span class="text-slate-600">적용 반환 비율</span>
+                                <span class="font-semibold text-indigo-600" id="resRatio">0%</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-slate-100">
+                                <span class="text-slate-600">총 등록금 반환 대상 금액</span>
+                                <span class="font-semibold text-slate-800" id="resTotalRefund">0 원</span>
+                            </div>
+                            
+                            <!-- 소멸금액 상세 구분 영역 -->
+                            <div class="pt-2 pb-1">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-xs font-bold text-slate-700 flex items-center gap-1">
+                                        <i class="fa-solid fa-circle-minus text-rose-500"></i>
+                                        소멸 금액 (차감액 총계)
+                                    </span>
+                                    <span class="font-bold text-rose-600" id="resLostAmount">0 원</span>
+                                </div>
+                                <div class="bg-rose-50/50 rounded-lg p-2.5 space-y-1.5 text-xs border border-rose-100">
+                                    <div class="flex justify-between items-center text-slate-600">
+                                        <span>• 수업일수 경과 등록금 차감액:</span>
+                                        <span class="font-semibold text-rose-700" id="resTuitionDeduction">0 원</span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-slate-600">
+                                        <span>• 교내장학금 소멸액:</span>
+                                        <span class="font-semibold text-rose-700" id="resSchoolScholarshipLoss">0 원</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recipient Refund Division Card -->
+                        <div class="mt-6 pt-4 border-t border-slate-200">
+                            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-1">
+                                <i class="fa-solid fa-hand-holding-dollar text-indigo-600"></i>
+                                반환금 대상별 세부 정산 내역
+                            </h4>
+                            <div class="bg-slate-50 rounded-xl p-3.5 space-y-2.5 text-xs border border-slate-200/80">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-slate-600 font-medium">1. 학생 개인 반환액 (실수령, 백원미만 버림)</span>
+                                    <span class="font-bold text-indigo-700 text-sm" id="subStudentRefund">0 원</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-slate-600 font-medium">2. 국가/교외장학금 재단 반환액 (1원단위 정산)</span>
+                                    <span class="font-bold text-amber-600 text-sm" id="resStateRefund">0 원</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-slate-600 font-medium">3. 학자금대출 등 재단 상환액</span>
+                                    <span class="font-bold text-blue-600 text-sm" id="resLoanRefund">0 원</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notice / Disclaimer -->
+                    <div class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-400 leading-relaxed">
+                        * 국가장학금 및 학자금대출 등이 있는 경우, 해당 반환금은 학생 개인 통장으로 입금되지 않고 한국장학재단/대출처로 우선 상환 처리됩니다.<br>
+                        * 학생 개인 반환액은 백원 미만 버림하여 입금되며, 국가장학금 반납액은 1원 단위까지 계산됩니다.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Academic Calendar Info Table -->
+        <section class="mt-10 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+            <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-calendar-check text-indigo-600"></i>
+                우리 대학 5개년(2022~2026) 학사력 상 반환 기준일 요약
+            </h3>
+            <p class="text-xs text-slate-500 mb-4">
+                학사력에 공식 명시된 수업일수 30일, 60일, 90일 시점 기준표입니다.
+            </p>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm text-left text-slate-600">
+                    <thead class="text-xs text-slate-700 uppercase bg-slate-50 border-b">
+                        <tr>
+                            <th scope="col" class="px-4 py-3">학년도 / 학기</th>
+                            <th scope="col" class="px-4 py-3">학기 개강일 (개시일)</th>
+                            <th scope="col" class="px-4 py-3 text-indigo-700">30일째 (5/6 반환)</th>
+                            <th scope="col" class="px-4 py-3 text-indigo-700">60일째 (2/3 반환)</th>
+                            <th scope="col" class="px-4 py-3 text-indigo-700">90일째 (1/2 반환)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100" id="academicCalendarTableBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Regulation Standard Table Info -->
+        <section class="mt-8 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+            <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-book-open text-indigo-600"></i>
+                [참고] 대학 등록금에 관한 규칙 (제6조 제2항 기준)
+            </h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm text-left text-slate-600">
+                    <thead class="text-xs text-slate-700 uppercase bg-slate-50 border-b">
+                        <tr>
+                            <th scope="col" class="px-4 py-3">반환 사유 발생 시점 (경과일)</th>
+                            <th scope="col" class="px-4 py-3">등록금 반환 비율</th>
+                            <th scope="col" class="px-4 py-3">비고</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-4 py-3 font-medium text-slate-900">학기 개시일 전일까지</td>
+                            <td class="px-4 py-3 text-indigo-600 font-semibold">이미 납부한 등록금 전액 (100%)</td>
+                            <td class="px-4 py-3 text-slate-400">전액 환급</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-4 py-3 font-medium text-slate-900">학기 개시일부터 30일까지</td>
+                            <td class="px-4 py-3 text-indigo-600 font-semibold">등록금의 6분의 5 (약 83.3%)</td>
+                            <td class="px-4 py-3 text-slate-400">수업료의 5/6 반환</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-4 py-3 font-medium text-slate-900">학기 개시일 30일이 지난 날부터 60일까지</td>
+                            <td class="px-4 py-3 text-indigo-600 font-semibold">등록금의 3분의 2 (약 66.7%)</td>
+                            <td class="px-4 py-3 text-slate-400">수업료의 2/3 반환</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-4 py-3 font-medium text-slate-900">학기 개시일 60일이 지난 날부터 90일까지</td>
+                            <td class="px-4 py-3 text-indigo-600 font-semibold">등록금의 2분의 1 (50%)</td>
+                            <td class="px-4 py-3 text-slate-400">수업료의 1/2 반환</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50 bg-rose-50/30">
+                            <td class="px-4 py-3 font-medium text-rose-900">학기 개시일 90일이 지난 날</td>
+                            <td class="px-4 py-3 text-rose-600 font-semibold">반환하지 아니함 (0%)</td>
+                            <td class="px-4 py-3 text-slate-400">반환금 없음</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Custom Modal for Alerts -->
+    <div id="customModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
+            <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-4 text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2" id="modalTitle">입력 오류</h3>
+            <p class="text-sm text-slate-600 mb-6" id="modalMessage">입력 항목을 확인해 주세요.</p>
+            <button onclick="closeModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-2.5 rounded-xl text-sm transition">
+                확인
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript Calculation Logic & Academic Data -->
+    <script>
+        // PDF 학사력 기반 5개년 학사 일정 데이터베이스
+        const ACADEMIC_CALENDAR = {
+            "2026": {
+                "1": { start: "2026-03-03", d30: "2026-03-31", d60: "2026-04-30", d90: "2026-05-30" },
+                "2": { start: "2026-08-24", d30: "2026-09-22", d60: "2026-10-22", d90: "2026-11-23" }
+            },
+            "2025": {
+                "1": { start: "2025-03-03", d30: "2025-04-01", d60: "2025-05-01", d90: "2025-05-31" },
+                "2": { start: "2025-08-25", d30: "2025-09-23", d60: "2025-10-23", d90: "2025-11-24" }
+            },
+            "2024": {
+                "1": { start: "2024-03-04", d30: "2024-04-02", d60: "2024-05-03", d90: "2024-06-03" },
+                "2": { start: "2024-08-26", d30: "2024-09-24", d60: "2024-10-24", d90: "2024-11-25" }
+            },
+            "2023": {
+                "1": { start: "2023-03-02", d30: "2023-03-31", d60: "2023-04-30", d90: "2023-05-30" },
+                "2": { start: "2023-09-01", d30: "2023-09-30", d60: "2023-10-30", d90: "2023-11-29" }
+            },
+            "2022": {
+                "1": { start: "2022-03-02", d30: "2022-03-31", d60: "2022-04-30", d90: "2022-05-30" },
+                "2": { start: "2022-09-01", d30: "2022-09-30", d60: "2022-10-30", d90: "2022-11-29" }
+            }
+        };
+
+        // Utility: Parse Number from Formatted String
+        function parseNumber(val) {
+            if (!val) return 0;
+            return parseInt(val.toString().replace(/[^0-9]/g, ''), 10) || 0;
+        }
+
+        // Utility: Format Number to Currency String (Korean Won)
+        function formatNumber(num) {
+            return num.toLocaleString('ko-KR');
+        }
+
+        // Format Input as Currency & Auto Calculate Net Paid Amount
+        function setupCurrencyInput(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', (e) => {
+                    const val = parseNumber(e.target.value);
+                    e.target.value = val === 0 ? '' : formatNumber(val);
+                    updateNetPaidAmount();
+                });
+            }
+        }
+
+        // 실납부금액(자부담액) 자동 계산 함수
+        function updateNetPaidAmount() {
+            const totalTuition = parseNumber(document.getElementById('totalTuition').value);
+            const schoolScholarship = parseNumber(document.getElementById('schoolScholarship').value);
+            const stateScholarship = parseNumber(document.getElementById('stateScholarship').value);
+            const studentLoan = parseNumber(document.getElementById('studentLoan').value);
+
+            const netPaid = Math.max(0, totalTuition - (schoolScholarship + stateScholarship + studentLoan));
+            const netEl = document.getElementById('netPaidAmount');
+            if (netEl) {
+                netEl.innerText = `${formatNumber(netPaid)} 원`;
+            }
+        }
+
+        // Modal Utility
+        function showAlert(msg, title = "입력 오류") {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalMessage').innerText = msg;
+            const modal = document.getElementById('customModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('customModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Update Academic Information Base on Selected Year and Semester
+        function updateAcademicDates() {
+            const year = document.getElementById('academicYear').value;
+            const semester = document.getElementById('semester').value;
+            const calendarData = ACADEMIC_CALENDAR[year] && ACADEMIC_CALENDAR[year][semester];
+
+            if (calendarData) {
+                document.getElementById('semesterStartDate').value = calendarData.start;
+                document.getElementById('infoStart').innerText = calendarData.start;
+                document.getElementById('info30').innerText = calendarData.d30;
+                document.getElementById('info60').innerText = calendarData.d60;
+                document.getElementById('info90').innerText = calendarData.d90;
+                
+                // Set default dropout date as sample
+                document.getElementById('dropoutDate').value = calendarData.d30;
+            }
+        }
+
+        // Render Summary Academic Table
+        function renderAcademicTable() {
+            const tbody = document.getElementById('academicCalendarTableBody');
+            if (!tbody) return;
+
+            let html = '';
+            for (let year of ["2026", "2025", "2024", "2023", "2022"]) {
+                for (let sem of ["1", "2"]) {
+                    const data = ACADEMIC_CALENDAR[year][sem];
+                    html += `
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-4 py-2.5 font-medium text-slate-900">${year}학년도 ${sem}학기</td>
+                            <td class="px-4 py-2.5 text-slate-700">${data.start}</td>
+                            <td class="px-4 py-2.5 font-semibold text-indigo-600">${data.d30}</td>
+                            <td class="px-4 py-2.5 font-semibold text-indigo-600">${data.d60}</td>
+                            <td class="px-4 py-2.5 font-semibold text-indigo-600">${data.d90}</td>
+                        </tr>
+                    `;
+                }
+            }
+            tbody.innerHTML = html;
+        }
+
+        // Main Calculation Handler
+        function calculateRefund() {
+            const year = document.getElementById('academicYear').value;
+            const semester = document.getElementById('semester').value;
+            const calendarData = ACADEMIC_CALENDAR[year][semester];
+
+            const startDateVal = document.getElementById('semesterStartDate').value;
+            const leaveDateVal = document.getElementById('leaveDate').value;
+            const dropoutDateVal = document.getElementById('dropoutDate').value;
+
+            if (!startDateVal) {
+                showAlert("학기 개시일을 입력해 주세요.");
+                return;
+            }
+            if (!dropoutDateVal) {
+                showAlert("자퇴 신청일을 입력해 주세요.");
+                return;
+            }
+
+            const startDate = new Date(startDateVal);
+            const dropoutDate = new Date(dropoutDateVal);
+            const leaveDate = leaveDateVal ? new Date(leaveDateVal) : null;
+
+            // 반환 기준일 결정: 휴학 신청일이 입력되었고 자퇴일보다 앞서거나 같으면 휴학일 적용
+            let effectiveDate = dropoutDate;
+            let appliedType = "자퇴 신청일";
+            
+            if (leaveDate && leaveDate <= dropoutDate) {
+                effectiveDate = leaveDate;
+                appliedType = "휴학 신청일";
+            }
+
+            // 금액 읽기
+            const totalTuition = parseNumber(document.getElementById('totalTuition').value);
+            const schoolScholarship = parseNumber(document.getElementById('schoolScholarship').value);
+            const stateScholarship = parseNumber(document.getElementById('stateScholarship').value);
+            const studentLoan = parseNumber(document.getElementById('studentLoan').value);
+
+            if (totalTuition <= 0) {
+                showAlert("등록금 납입액(총 수업료)을 올바르게 입력해 주세요.");
+                return;
+            }
+
+            // 총 장학금
+            const totalScholarships = schoolScholarship + stateScholarship;
+            if (totalScholarships > totalTuition) {
+                showAlert("장학금 총액이 등록금 납입액보다 클 수 없습니다.");
+                return;
+            }
+
+            // 개시일 기준 경과 일수 계산 (개시일 당일 = 1일)
+            const diffTime = effectiveDate.getTime() - startDate.getTime();
+            let elapsedDays = Math.floor(diffTime / (1000 * 3600 * 24)) + 1;
+
+            if (effectiveDate < startDate) {
+                elapsedDays = 0; // 학기 개시일 이전
+            }
+
+            // 반환 비율 계산
+            const d30Date = new Date(calendarData.d30);
+            const d60Date = new Date(calendarData.d60);
+            const d90Date = new Date(calendarData.d90);
+
+            let ratio = 0;
+            let ratioText = "";
+            let badgeClass = "bg-rose-100 text-rose-700";
+
+            if (effectiveDate < startDate) {
+                ratio = 1.0;
+                ratioText = "100% (전액 반환)";
+                badgeClass = "bg-emerald-100 text-emerald-700";
+            } else if (effectiveDate <= d30Date) {
+                ratio = 5 / 6;
+                ratioText = "5/6 (약 83.3%)";
+                badgeClass = "bg-blue-100 text-blue-700";
+            } else if (effectiveDate <= d60Date) {
+                ratio = 2 / 3;
+                ratioText = "2/3 (약 66.7%)";
+                badgeClass = "bg-indigo-100 text-indigo-700";
+            } else if (effectiveDate <= d90Date) {
+                ratio = 1 / 2;
+                ratioText = "1/2 (50%)";
+                badgeClass = "bg-amber-100 text-amber-700";
+            } else {
+                ratio = 0;
+                ratioText = "0% (반환금 없음)";
+                badgeClass = "bg-rose-100 text-rose-700";
+            }
+
+            // 1. 총 반환 대상 금액 (등록금 책정액 * 비율)
+            const totalRefundAmount = Math.round(totalTuition * ratio);
+
+            // 2. 소멸 금액 세부 계산
+            // - 수업일수 경과 등록금 차감액 (미반환 금액)
+            const tuitionDeduction = Math.max(0, totalTuition - totalRefundAmount);
+            // - 교내 장학금 소멸액 (자퇴 시 전액 소멸)
+            const schoolScholarshipLoss = schoolScholarship;
+            // - 소멸 금액 총계
+            const totalLostAmount = tuitionDeduction + schoolScholarshipLoss;
+
+            // 3. 국가/교외 장학금 재단 반환액 (1원 단위 계산 및 정산)
+            let stateRefund = 0;
+            if (stateScholarship > 0) {
+                stateRefund = Math.round(stateScholarship * ratio);
+            }
+
+            // 4. 남은 반환 가능 재원
+            const remainingRefund = Math.max(0, totalRefundAmount - Math.round(schoolScholarship * ratio) - stateRefund);
+
+            // 5. 학자금 대출 상환액 (남은 반환 재원에서 대출금 우선 상환)
+            let loanRefund = 0;
+            if (studentLoan > 0) {
+                loanRefund = Math.min(studentLoan, remainingRefund);
+            }
+
+            // 6. 학생 자부담금 실 환급액 (최종 남은 금액)
+            let rawStudentRefund = Math.max(0, remainingRefund - loanRefund);
+            
+            // 학생 개인 반환액 백원 미만 버림(절사) 처리
+            let studentRefund = Math.floor(rawStudentRefund / 100) * 100;
+
+            // UI 결과 반영
+            const effDateString = effectiveDate.toISOString().split('T')[0];
+            document.getElementById('resAppliedDate').innerText = `${effDateString} (${appliedType})`;
+            document.getElementById('resDays').innerText = elapsedDays <= 0 ? "개시일 이전" : `${elapsedDays} 일째`;
+            document.getElementById('resRatio').innerText = ratioText;
+            document.getElementById('resTotalRefund').innerText = `${formatNumber(totalRefundAmount)} 원`;
+            document.getElementById('resStateRefund').innerText = `${formatNumber(stateRefund)} 원`;
+            document.getElementById('resLoanRefund').innerText = `${formatNumber(loanRefund)} 원`;
+            document.getElementById('resStudentRefund').innerText = `${formatNumber(studentRefund)} 원`;
+            document.getElementById('subStudentRefund').innerText = `${formatNumber(studentRefund)} 원`;
+            
+            // 소멸 금액 상세 분리 표시 반영
+            document.getElementById('resLostAmount').innerText = `${formatNumber(totalLostAmount)} 원`;
+            document.getElementById('resTuitionDeduction').innerText = `${formatNumber(tuitionDeduction)} 원`;
+            document.getElementById('resSchoolScholarshipLoss').innerText = `${formatNumber(schoolScholarshipLoss)} 원`;
+
+            // Badge 업데이트
+            const badge = document.getElementById('rateBadge');
+            badge.className = `text-xs font-semibold px-2.5 py-1 rounded-full ${badgeClass}`;
+            badge.innerText = ratioText;
+
+            // Description note
+            const noteEl = document.getElementById('resRefundNote');
+            let noteText = leaveDate && leaveDate <= dropoutDate 
+                ? `휴학 신청일(${leaveDateVal})이 자퇴 신청일보다 앞서 휴학시점을 기준으로 반환율이 산출되었습니다.`
+                : `자퇴 신청일(${dropoutDateVal})을 기준으로 반환율이 산출되었습니다.`;
+            
+            if (rawStudentRefund % 100 !== 0) {
+                noteText += ` (학생 개인 반환액은 백원 미만 버림 처리되었습니다.)`;
+            }
+            noteEl.innerText = noteText;
+        }
+
+        // DOMContentLoaded 안전한 초기화
+        document.addEventListener('DOMContentLoaded', () => {
+            // 통화 서식 적용
+            ['totalTuition', 'schoolScholarship', 'stateScholarship', 'studentLoan'].forEach(setupCurrencyInput);
+
+            // 학 학년도/학기 변경 이벤트 연동
+            const yearSelect = document.getElementById('academicYear');
+            const semesterSelect = document.getElementById('semester');
+            
+            if (yearSelect) yearSelect.addEventListener('change', updateAcademicDates);
+            if (semesterSelect) semesterSelect.addEventListener('change', updateAcademicDates);
+
+            // 버튼 계산 이벤트
+            const calcBtn = document.getElementById('btnCalculate');
+            if (calcBtn) calcBtn.addEventListener('click', calculateRefund);
+
+            // 학사력 표 출력 및 날짜 갱신
+            updateAcademicDates();
+            renderAcademicTable();
+            updateNetPaidAmount();
+        });
+    </script>
+</body>
+</html>
